@@ -6,9 +6,11 @@
   "scripts": {
     "start": "node --env-file=.env src/index.js",
     "dev": "node --watch --env-file=.env src/index.js",
+    "setup": "node --env-file=.env src/setup.js",
     "test": "node --test"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
@@ -16,6 +18,7 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+    "pg": "^8.23.1",
     "unpdf": "^3.1.0",
     "word-extractor": "^1.0.4"
   }

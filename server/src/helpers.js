@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import db from './db.js';
+import { getOne } from './db.js';
 
 // Return a trimmed string, or an empty string if the value is not text
 export function cleanText(value) {
@@ -28,18 +28,18 @@ export function requireRole(role) {
 
 // Get a course only if this instructor owns it
 export function getOwnCourse(courseId, instructorId) {
-  return db
-    .prepare('SELECT * FROM courses WHERE id = ? AND instructor_id = ?')
-    .get(courseId, instructorId);
+  return getOne('SELECT * FROM courses WHERE id = $1 AND instructor_id = $2', [
+    courseId,
+    instructorId,
+  ]);
 }
 
 // Get a course only if it is published and this student is enrolled in it
 export function getEnrolledCourse(courseId, studentId) {
-  return db
-    .prepare(
-      `SELECT courses.* FROM courses
-       JOIN enrollments ON enrollments.course_id = courses.id
-       WHERE courses.id = ? AND enrollments.student_id = ? AND courses.published = 1`
-    )
-    .get(courseId, studentId);
+  return getOne(
+    `SELECT courses.* FROM courses
+     JOIN enrollments ON enrollments.course_id = courses.id
+     WHERE courses.id = $1 AND enrollments.student_id = $2 AND courses.published`,
+    [courseId, studentId]
+  );
 }

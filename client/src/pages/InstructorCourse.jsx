@@ -38,6 +38,11 @@ export default function InstructorCourse() {
     event.preventDefault();
     const form = event.target;
     setError('');
+
+    // Check the size here also, because a big file is stopped before it reaches our server
+    if (form.file.files[0].size > 4 * 1024 * 1024) {
+      return setError('File is too big, the limit is 4 MB');
+    }
     setUploading(true);
     try {
       await api(`/courses/${id}/materials`, 'POST', new FormData(form));
@@ -87,7 +92,7 @@ export default function InstructorCourse() {
         </ul>
         <form className="inline" onSubmit={uploadFile}>
           <label>
-            PDF, DOC or DOCX (max 10 MB)
+            PDF, DOC or DOCX (max 4 MB)
             <input type="file" name="file" accept=".pdf,.doc,.docx" required />
           </label>
           <button className="primary" disabled={uploading}>{uploading ? 'Uploading...' : 'Upload'}</button>

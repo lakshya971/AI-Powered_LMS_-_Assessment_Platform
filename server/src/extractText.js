@@ -1,4 +1,3 @@
-import fs from 'fs/promises';
 import { extractText as extractPdf } from 'unpdf';
 import WordExtractor from 'word-extractor';
 
@@ -9,10 +8,8 @@ const signatures = {
   '.doc': 'd0cf11e0',
 };
 
-// Read a PDF, DOC or DOCX file and return its plain text
-export async function extractText(filePath, extension) {
-  const buffer = await fs.readFile(filePath);
-
+// Take the bytes of a PDF, DOC or DOCX file and return its plain text
+export async function extractText(buffer, extension) {
   if (buffer.subarray(0, 4).toString('hex') !== signatures[extension]) {
     throw new Error('File content does not match its extension');
   }

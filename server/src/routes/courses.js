@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
 import crypto from 'crypto';
-import db from '../db.js';
+import { getAll, getOne } from '../db.js';
+import { saveFile, readFile } from '../storage.js';
 import { extractText } from '../extractText.js';
 import {
   cleanText,
@@ -19,19 +19,11 @@ router.use(requireLogin);
 const instructorOnly = requireRole('instructor');
 const studentOnly = requireRole('student');
 
-// Files are saved with a random name in a private folder.
-// This folder is never served directly, files only go out from the download route below.
-const uploadDir = path.join(import.meta.dirname, '../../uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
-
+// Keep the upload in memory, it goes to Supabase after we check it.
+// The limit is 4 MB because Vercel does not accept bigger requests.
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadDir,
-    filename: (req, file, done) => {
-      done(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase());
-    },
-  }),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 },
   fileFilter: (req, file, done) => {
     const extension = path.extname(file.originalname).toLowerCase();
     if (['.pdf', '.doc', '.docx'].includes(extension)) return done(null, true);
@@ -43,8 +35,8 @@ const upload = multer({
 });
 
 // Middleware: check course ownership before we accept any file
-function ownCourseOnly(req, res, next) {
-  if (!getOwnCourse(req.params.id, req.user.id)) {
+async function ownCourseOnly(req, res, next) {
+  if (!(await getOwnCourse(req.params.id, req.user.id))) {
     return res.status(404).json({ error: 'Course not found' });
   }
   next();
@@ -53,56 +45,55 @@ function ownCourseOnly(req, res, next) {
 // ---------- Course lists ----------
 
 // Instructor: only my courses. Student: all published courses with my enrollment status.
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   if (req.user.role === 'instructor') {
     return res.json(
-      db.prepare('SELECT * FROM courses WHERE instructor_id = ? ORDER BY id DESC').all(req.user.id)
+      await getAll('SELECT * FROM courses WHERE instructor_id = $1 ORDER BY id DESC', [req.user.id])
     );
   }
 
   // Progress is counted as quizzes finished out of quizzes published
-  const courses = db
-    .prepare(
-      `SELECT courses.id, courses.title, courses.description, users.name AS instructor,
-         EXISTS (SELECT 1 FROM enrollments
-           WHERE course_id = courses.id AND student_id = @student) AS enrolled,
-         (SELECT COUNT(*) FROM quizzes
-           WHERE course_id = courses.id AND published = 1) AS totalQuizzes,
-         (SELECT COUNT(*) FROM attempts JOIN quizzes ON quizzes.id = attempts.quiz_id
-           WHERE quizzes.course_id = courses.id AND attempts.student_id = @student
-           AND attempts.submitted_at IS NOT NULL) AS doneQuizzes
-       FROM courses JOIN users ON users.id = courses.instructor_id
-       WHERE courses.published = 1 ORDER BY courses.id DESC`
-    )
-    .all({ student: req.user.id });
+  const courses = await getAll(
+    `SELECT courses.id, courses.title, courses.description, users.name AS instructor,
+       EXISTS (SELECT 1 FROM enrollments
+         WHERE course_id = courses.id AND student_id = $1) AS enrolled,
+       (SELECT COUNT(*)::int FROM quizzes
+         WHERE course_id = courses.id AND published) AS "totalQuizzes",
+       (SELECT COUNT(*)::int FROM attempts JOIN quizzes ON quizzes.id = attempts.quiz_id
+         WHERE quizzes.course_id = courses.id AND attempts.student_id = $1
+         AND attempts.submitted_at IS NOT NULL) AS "doneQuizzes"
+     FROM courses JOIN users ON users.id = courses.instructor_id
+     WHERE courses.published ORDER BY courses.id DESC`,
+    [req.user.id]
+  );
   res.json(courses);
 });
 
 // One course with its materials and quizzes
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   const { id, role } = req.user;
   const isInstructor = role === 'instructor';
   const course = isInstructor
-    ? getOwnCourse(req.params.id, id)
-    : getEnrolledCourse(req.params.id, id);
+    ? await getOwnCourse(req.params.id, id)
+    : await getEnrolledCourse(req.params.id, id);
   if (!course) return res.status(404).json({ error: 'Course not found' });
 
-  const materials = db
-    .prepare('SELECT id, original_name AS name FROM materials WHERE course_id = ?')
-    .all(course.id);
+  const materials = await getAll(
+    'SELECT id, original_name AS name FROM materials WHERE course_id = $1 ORDER BY id',
+    [course.id]
+  );
 
   // Instructor sees every quiz, student sees only published ones along with the score
   const quizzes = isInstructor
-    ? db.prepare('SELECT * FROM quizzes WHERE course_id = ?').all(course.id)
-    : db
-        .prepare(
-          `SELECT quizzes.id, quizzes.title, quizzes.time_limit,
-             attempts.id AS attempt_id, attempts.submitted_at, attempts.score, attempts.total
-           FROM quizzes
-           LEFT JOIN attempts ON attempts.quiz_id = quizzes.id AND attempts.student_id = ?
-           WHERE quizzes.course_id = ? AND quizzes.published = 1`
-        )
-        .all(id, course.id);
+    ? await getAll('SELECT * FROM quizzes WHERE course_id = $1 ORDER BY id', [course.id])
+    : await getAll(
+        `SELECT quizzes.id, quizzes.title, quizzes.time_limit,
+           attempts.id AS attempt_id, attempts.submitted_at, attempts.score, attempts.total
+         FROM quizzes
+         LEFT JOIN attempts ON attempts.quiz_id = quizzes.id AND attempts.student_id = $1
+         WHERE quizzes.course_id = $2 AND quizzes.published ORDER BY quizzes.id`,
+        [id, course.id]
+      );
 
   res.json({ ...course, materials, quizzes });
 });
@@ -110,23 +101,24 @@ router.get('/:id', (req, res) => {
 // ---------- Instructor actions ----------
 
 // Create a course (it stays as a draft until it is published)
-router.post('/', instructorOnly, (req, res) => {
+router.post('/', instructorOnly, async (req, res) => {
   const title = cleanText(req.body?.title);
   const description = cleanText(req.body?.description);
   if (!title || !description) {
     return res.status(400).json({ error: 'Title and description are required' });
   }
 
-  const result = db
-    .prepare('INSERT INTO courses (instructor_id, title, description) VALUES (?, ?, ?)')
-    .run(req.user.id, title, description);
-  res.status(201).json({ id: result.lastInsertRowid });
+  const course = await getOne(
+    'INSERT INTO courses (instructor_id, title, description) VALUES ($1, $2, $3) RETURNING id',
+    [req.user.id, title, description]
+  );
+  res.status(201).json(course);
 });
 
 // Publish or unpublish a course
-router.patch('/:id/publish', instructorOnly, ownCourseOnly, (req, res) => {
-  const published = req.body?.published ? 1 : 0;
-  db.prepare('UPDATE courses SET published = ? WHERE id = ?').run(published, req.params.id);
+router.patch('/:id/publish', instructorOnly, ownCourseOnly, async (req, res) => {
+  const published = Boolean(req.body?.published);
+  await getAll('UPDATE courses SET published = $1 WHERE id = $2', [published, req.params.id]);
   res.json({ ok: true });
 });
 
@@ -138,44 +130,50 @@ router.post(
   upload.single('file'),
   async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Please choose a file' });
+    const extension = path.extname(req.file.originalname).toLowerCase();
 
-    // Try to read the text. If the file is broken or fake, delete it.
+    // Try to read the text. Broken and fake files stop here and are never saved.
     let content = '';
     try {
-      content = await extractText(req.file.path, path.extname(req.file.filename));
+      content = await extractText(req.file.buffer, extension);
     } catch (err) {
       console.error('Could not read file:', err.message);
     }
+    // Postgres cannot store the empty character \0, which some PDFs have
+    content = content.replaceAll('\0', '');
     if (content.length < 200) {
-      fs.unlinkSync(req.file.path);
       return res.status(400).json({
         error: 'Could not read enough text from this file. Scanned or broken files do not work.',
       });
     }
 
+    // Save the file in the private bucket with a random name
+    const storedName = crypto.randomUUID() + extension;
+    await saveFile(storedName, req.file.buffer);
+
     // Multer gives the file name in latin1, so convert it for names in other languages
     const name = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
-    const result = db
-      .prepare(
-        'INSERT INTO materials (course_id, original_name, stored_name, content) VALUES (?, ?, ?, ?)'
-      )
-      .run(req.params.id, name, req.file.filename, content);
-    res.status(201).json({ id: result.lastInsertRowid });
+    const material = await getOne(
+      `INSERT INTO materials (course_id, original_name, stored_name, content)
+       VALUES ($1, $2, $3, $4) RETURNING id`,
+      [req.params.id, name, storedName, content]
+    );
+    res.status(201).json(material);
   }
 );
 
 // ---------- Student actions ----------
 
 // Enroll in a published course
-router.post('/:id/enroll', studentOnly, (req, res) => {
-  const course = db
-    .prepare('SELECT id FROM courses WHERE id = ? AND published = 1')
-    .get(req.params.id);
+router.post('/:id/enroll', studentOnly, async (req, res) => {
+  const course = await getOne('SELECT id FROM courses WHERE id = $1 AND published', [
+    req.params.id,
+  ]);
   if (!course) return res.status(404).json({ error: 'Course not found' });
 
-  db.prepare('INSERT OR IGNORE INTO enrollments (student_id, course_id) VALUES (?, ?)').run(
-    req.user.id,
-    course.id
+  await getAll(
+    'INSERT INTO enrollments (student_id, course_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+    [req.user.id, course.id]
   );
   res.json({ ok: true });
 });
@@ -183,16 +181,17 @@ router.post('/:id/enroll', studentOnly, (req, res) => {
 // ---------- Material download ----------
 
 // Only the course owner or an enrolled student can download a file
-router.get('/materials/:materialId/download', (req, res) => {
-  const material = db.prepare('SELECT * FROM materials WHERE id = ?').get(req.params.materialId);
+router.get('/materials/:materialId/download', async (req, res) => {
+  const material = await getOne('SELECT * FROM materials WHERE id = $1', [req.params.materialId]);
   const allowed =
     material &&
     (req.user.role === 'instructor'
-      ? getOwnCourse(material.course_id, req.user.id)
-      : getEnrolledCourse(material.course_id, req.user.id));
+      ? await getOwnCourse(material.course_id, req.user.id)
+      : await getEnrolledCourse(material.course_id, req.user.id));
   if (!allowed) return res.status(404).json({ error: 'File not found' });
 
-  res.download(path.join(uploadDir, material.stored_name), material.original_name);
+  // attachment() makes the browser save the file with its original name
+  res.attachment(material.original_name).send(await readFile(material.stored_name));
 });
 
 export default router;

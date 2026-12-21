@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
-import db from '../db.js';
+import { getOne } from '../db.js';
 import { cleanText, requireLogin } from '../helpers.js';
 
 const router = Router();
@@ -44,17 +44,22 @@ router.post('/register', authLimit, async (req, res) => {
   if (role !== 'instructor' && role !== 'student') {
     return res.status(400).json({ error: 'Please choose a role' });
   }
-  if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
-    return res.status(409).json({ error: 'This email is already registered. Please login or use another email.' });
-  }
 
   // Store only the hash of the password, never the password itself
   const hash = await bcrypt.hash(password, 10);
-  const result = db
-    .prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(name, email, hash, role);
 
-  sendLogin(res, { id: result.lastInsertRowid, name, role });
+  // If the email is already there, nothing is saved and we get no row back
+  const user = await getOne(
+    `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (email) DO NOTHING RETURNING id, name, role`,
+    [name, email, hash, role]
+  );
+  if (!user) {
+    return res.status(409).json({
+      error: 'This email is already registered. Please login or use another email.',
+    });
+  }
+  sendLogin(res, user);
 });
 
 // Login with email and password
@@ -63,7 +68,7 @@ router.post('/login', authLimit, async (req, res) => {
   const password = String(req.body?.password || '');
 
   // Same message for wrong email and wrong password, so nobody can find who is registered
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const user = await getOne('SELECT * FROM users WHERE email = $1', [email]);
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
     return res.status(401).json({ error: 'Wrong email or password' });
   }

@@ -77,7 +77,7 @@ function QuestionCard({ quizId, question, number, locked, onChange }) {
           <button onClick={() => save(true)}>
             {question.approved ? 'Save changes' : 'Save and approve'}
           </button>
-          {question.approved === 1 && (
+          {question.approved && (
             <button onClick={() => save(false)}>Remove approval</button>
           )}
           <button onClick={remove}>Delete</button>
@@ -201,7 +201,7 @@ export default function QuizEditor() {
           quizId={id}
           question={question}
           number={index + 1}
-          locked={quiz.published === 1}
+          locked={quiz.published}
           onChange={load}
         />
       ))}

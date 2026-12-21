@@ -1,9 +1,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'fs';
+import path from 'path';
 
-// Create the data folder on first run, then open (or create) the database file
-fs.mkdirSync('data', { recursive: true });
-const db = new DatabaseSync('data/lms.db');
+// The database is always server/data/lms.db, no matter from which folder the server is started.
+// The folder is created on the first run.
+const dataDir = path.join(import.meta.dirname, '../data');
+fs.mkdirSync(dataDir, { recursive: true });
+const db = new DatabaseSync(path.join(dataDir, 'lms.db'));
 
 // Create all tables if they do not exist yet
 db.exec(`

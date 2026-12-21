@@ -45,7 +45,7 @@ router.post('/register', authLimit, async (req, res) => {
     return res.status(400).json({ error: 'Please choose a role' });
   }
   if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
-    return res.status(409).json({ error: 'This email is already registered' });
+    return res.status(409).json({ error: 'This email is already registered. Please login or use another email.' });
   }
 
   // Store only the hash of the password, never the password itself

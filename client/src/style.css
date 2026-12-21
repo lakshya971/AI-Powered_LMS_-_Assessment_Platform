@@ -1,11 +1,15 @@
-/* Main colors used in the whole app */
+/* Colors used in the whole app */
 :root {
-  --main: #0f5c5c;
-  --main-dark: #0a4343;
-  --text: #1c2b2b;
-  --muted: #5b6b6b;
-  --line: #d5dfdd;
-  --page: #f1f5f4;
+  --primary: #9dd2ff;
+  --link: #0b57d0;
+  --glow: #c2e2fd;
+  --canvas: #faf9f9;
+  --surface: #ffffff;
+  --chip: #f2f0f0;
+  --chip-dark: #e6e3e3;
+  --ink: #1f1f1f;
+  --muted: #5f6363;
+  --error: #b3261e;
 }
 
 /* Basic page setup */
@@ -14,49 +18,191 @@
 }
 body {
   margin: 0;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--page);
-}
-a {
-  color: var(--main);
+  font-family: 'Google Sans Flex', 'Google Sans', Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--canvas);
 }
 h1 {
-  font-size: 1.7rem;
-  margin: 16px 0 8px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 350;
+  line-height: 36px;
 }
 h2 {
-  font-size: 1.2rem;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 500;
 }
 h3 {
-  font-size: 1.05rem;
+  margin: 8px 0;
+  font-size: 15px;
+  font-weight: 540;
+}
+p {
   margin: 8px 0;
 }
-
-/* Layout */
-.container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 24px 16px 60px;
+a {
+  color: var(--link);
 }
-.topbar {
+ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+li {
+  padding: 6px 0;
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Page frame: white rail on the left, main area on the right */
+.shell {
   display: flex;
-  flex-wrap: wrap;
+  min-height: 100vh;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 288px;
+  height: 100vh;
+  padding: 8px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+.rail-closed .rail {
+  display: none;
+}
+.rail-head {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 10px 24px;
-  color: white;
-  background: var(--main);
+  margin-bottom: 20px;
+  padding-left: 8px;
 }
 .logo {
-  color: white;
-  font-size: 1.15rem;
-  font-weight: 700;
-  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 500;
 }
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 36px;
+  margin-bottom: 2px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: black;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border-radius: 9999px;
+}
+.rail-item:hover,
+.rail-item.active {
+  background: var(--chip);
+}
+.rail-item.active {
+  font-weight: 540;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  font-size: 13px;
+}
+.rail-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 7px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account strong {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.account small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Main area */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 24px;
+}
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 0 40px;
+}
+footer {
+  padding: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Centered task with a soft blue glow behind it */
+.hero {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto 0;
+}
+.hero.small {
+  margin: 48px 0 72px;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 20% 0 -10%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  filter: blur(30px);
+}
+.greeting {
+  margin-bottom: 40px;
+  font-size: 36px;
+  font-weight: 320;
+  line-height: 44px;
+  text-align: center;
+}
+.wide {
+  width: 100%;
+  max-width: 660px;
+  text-align: center;
+}
+
+/* Layout helpers */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -68,54 +214,115 @@ h3 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
+  margin-top: 24px;
 }
 .card {
   display: block;
-  margin: 16px 0;
-  padding: 20px;
-  color: var(--text);
+  margin: 12px 0;
+  padding: 24px;
+  color: var(--ink);
   text-decoration: none;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.04);
 }
 .grid .card {
   margin: 0;
 }
 a.card:hover {
-  border-color: var(--main);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
 }
 .login {
+  width: 100%;
   max-width: 400px;
-  margin: 8vh auto;
+  margin: 0 0 12px;
+}
+.login .primary {
+  width: 100%;
+  margin-top: 16px;
+}
+.back {
+  align-self: flex-start;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 /* Forms */
 label {
   display: block;
   margin-bottom: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
 }
 input,
 select,
 textarea {
   width: 100%;
-  padding: 9px 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 10px 16px;
   font: inherit;
-  color: inherit;
-  background: white;
-  border: 1px solid #aebdba;
-  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--chip);
+  border: none;
+  border-radius: 22px;
 }
-input:disabled,
-textarea:disabled {
-  background: var(--page);
+textarea {
+  display: block;
+  resize: vertical;
+}
+.prompt {
+  min-height: 64px;
+  margin: 0 0 16px;
+  padding: 18px 24px;
+  font-size: 17px;
+  background: var(--surface);
+  text-align: left;
+  border-radius: 32px;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
+}
+input[type='file'] {
+  padding: 6px;
+}
+::file-selector-button {
+  height: 32px;
+  margin-right: 12px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--surface);
+  border: none;
+  border-radius: 9999px;
 }
 input[type='radio'] {
+  flex-shrink: 0;
   width: 18px;
   height: 18px;
-  flex-shrink: 0;
-  accent-color: var(--main);
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--link);
+}
+label[for='password'] {
+  margin-bottom: 0;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 48px;
+}
+.password .icon-button {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+}
+/* Edge has its own eye button, hide it so we do not get two */
+input::-ms-reveal {
+  display: none;
 }
 fieldset {
   margin: 0;
@@ -123,9 +330,8 @@ fieldset {
   border: none;
 }
 fieldset.card {
-  margin: 16px 0;
-  padding: 20px;
-  border: 1px solid var(--line);
+  margin: 12px 0;
+  padding: 24px;
 }
 .inline {
   display: flex;
@@ -141,46 +347,73 @@ fieldset.card {
 .option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 8px;
+  font-size: 15px;
   font-weight: 400;
 }
+.option input:not([type='radio']) {
+  margin: 0;
+}
+label.option {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 22px;
+  cursor: pointer;
+}
+label.option:hover,
+label.option:has(:checked) {
+  background: var(--chip);
+}
 
-/* Buttons */
+/* Buttons. Grey is the normal one, primary is for the main action. */
 button,
 .button {
-  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
   font: inherit;
-  font-weight: 600;
-  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  color: black;
   text-decoration: none;
-  background: var(--main);
-  border: 1px solid var(--main);
-  border-radius: 6px;
+  background: var(--chip);
+  border: none;
+  border-radius: 9999px;
   cursor: pointer;
+}
+button.rail-item {
+  justify-content: flex-start;
+}
+.inline button {
+  min-height: 44px;
 }
 button:hover,
 .button:hover {
-  background: var(--main-dark);
+  background: var(--chip-dark);
+}
+.primary {
+  background: var(--primary);
+}
+.primary:hover {
+  background: #86c5fa;
 }
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-button.light {
-  color: var(--main);
-  background: white;
-}
-button.light:hover {
-  background: var(--page);
-}
-button.link {
-  margin-top: 12px;
-  padding: 0;
-  color: var(--main);
+.text-button {
+  color: var(--link);
   background: none;
-  border: none;
-  text-decoration: underline;
+}
+.icon-button {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
 }
 .buttons {
   display: flex;
@@ -192,59 +425,93 @@ button.link {
 .muted {
   color: var(--muted);
 }
-.error {
-  color: #a32020;
+.center {
+  text-align: center;
 }
-.success {
-  color: #17663a;
+.error {
+  color: var(--error);
 }
 .badge {
-  padding: 2px 10px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #6b5200;
-  background: #fbefc9;
-  border-radius: 12px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--chip);
+  border-radius: 9999px;
 }
-.badge.green {
-  color: #17663a;
-  background: #d9f0e1;
+.badge.strong {
+  font-weight: 540;
+  color: black;
 }
 .badge.red {
-  color: #a32020;
-  background: #f9dede;
+  color: var(--error);
 }
 blockquote {
-  margin: 12px 0;
-  padding: 8px 12px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  font-size: 13px;
   color: var(--muted);
-  background: var(--page);
-  border-radius: 6px;
+  background: var(--canvas);
+  border-radius: 20px;
 }
 progress {
   width: 100%;
-  accent-color: var(--main);
+  height: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--chip);
+  border: none;
+  border-radius: 9999px;
+}
+progress::-webkit-progress-bar {
+  background: var(--chip);
+}
+progress::-webkit-progress-value {
+  background: var(--primary);
+}
+progress::-moz-progress-bar {
+  background: var(--primary);
 }
 
 /* Quiz page */
 .quiz-row {
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 8px 0;
 }
 .quiz-head {
   position: sticky;
+  z-index: 1;
   top: 0;
-  background: var(--page);
+  padding: 12px 0;
+  background: var(--canvas);
 }
 .timer {
-  font-size: 1.4rem;
-  font-weight: 700;
+  padding: 6px 16px;
+  font-size: 17px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
 }
 .timer.red {
-  color: #a32020;
+  color: var(--error);
 }
 .score {
-  font-size: 1.3rem;
-  font-weight: 600;
+  font-size: 17px;
+}
+
+/* Phones: the rail opens over the page */
+@media (max-width: 767px) {
+  .main {
+    padding: 8px 16px;
+  }
+  .rail {
+    position: fixed;
+    z-index: 2;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+  }
+  .greeting {
+    margin-bottom: 28px;
+    font-size: 28px;
+    line-height: 36px;
+  }
 }

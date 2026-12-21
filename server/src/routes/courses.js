@@ -21,7 +21,7 @@ const studentOnly = requireRole('student');
 
 // Files are saved with a random name in a private folder.
 // This folder is never served directly, files only go out from the download route below.
-const uploadDir = path.resolve('uploads');
+const uploadDir = path.join(import.meta.dirname, '../../uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const upload = multer({

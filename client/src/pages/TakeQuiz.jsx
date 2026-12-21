@@ -90,7 +90,7 @@ export default function TakeQuiz() {
         <span className="muted">
           {Object.keys(answers).length} of {quiz.questions.length} answered
         </span>
-        <button onClick={submit} disabled={submitting}>Submit quiz</button>
+        <button className="primary" onClick={submit} disabled={submitting}>Submit quiz</button>
       </div>
     </>
   );

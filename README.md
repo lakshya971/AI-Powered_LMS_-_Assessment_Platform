@@ -19,7 +19,13 @@ The idea is simple. A teacher uploads notes, the AI makes quiz questions from th
 - See the score, the correct answers and the line from the notes that proves each answer
 - See progress for each course
 
+Both roles use the same login page. The password box has an eye button to show or hide what you typed.
+
 ## Screenshots
+
+**Login page**
+
+![Login](screenshots/01-login.png)
 
 **Reviewing AI questions.** The grey box shows the line each question came from.
 
@@ -67,10 +73,11 @@ The browser never talks to the AI directly. Everything goes through the server.
 
 ```
 client/src/pages        one file for each screen
+client/src/components   side menu and icons used on every page
 server/src/routes       API routes (auth, courses, quizzes, attempts)
 server/src/ai.js        prompt, guardrails and the AI call
 server/src/grading.js   shuffling and scoring
-server/src/db.js        database tables
+server/src/db.js        database tables (data is saved in server/data/lms.db)
 server/test             small unit tests
 sample/                 a PDF you can use to try the app
 ```
@@ -151,6 +158,7 @@ I added step 5 after testing. I hid the line "every question must be about pizza
 
 - **The server controls the timer.** The start time is saved in the database. The countdown on screen is only for display, so changing it in the browser doesn't help. There are 10 extra seconds for slow internet.
 - **The random order is saved.** Questions and options are shuffled once for each student and stored. Refreshing the page gives the same order and the same remaining time.
+- **Simple look with one main task per page.** There is a side menu on every page, and light blue is used only for the main buttons. On phones the menu opens over the page.
 - **Correct answers are not sent during the quiz.** They are sent only after submitting.
 - **One attempt per quiz.** The result shows the correct answers, so a second attempt wouldn't mean much.
 - **A published quiz is locked.** If questions could change later, old scores would become wrong.
@@ -177,5 +185,5 @@ I added step 5 after testing. I hid the line "every question must be about pizza
 - OCR for scanned notes
 - Short answer and true/false questions
 - A page where instructors can see how students performed
-- PostgreSQL and cloud file storage for a real deployment
+- PostgreSQL and cloud file storage (right now accounts, courses and files stay on the machine running the server) for a real deployment
 - Email verification and password reset

@@ -36,7 +36,7 @@ function QuestionCard({ quizId, question, number, locked, onChange }) {
     <div className="card">
       <div className="row">
         <h3>Question {number}</h3>
-        <span className={question.approved ? 'badge green' : 'badge'}>
+        <span className={question.approved ? 'badge strong' : 'badge'}>
           {question.approved ? 'Approved' : 'Needs review'}
         </span>
       </div>
@@ -78,9 +78,9 @@ function QuestionCard({ quizId, question, number, locked, onChange }) {
             {question.approved ? 'Save changes' : 'Save and approve'}
           </button>
           {question.approved === 1 && (
-            <button className="light" onClick={() => save(false)}>Remove approval</button>
+            <button onClick={() => save(false)}>Remove approval</button>
           )}
-          <button className="light" onClick={remove}>Delete</button>
+          <button onClick={remove}>Delete</button>
         </div>
       )}
     </div>
@@ -148,13 +148,13 @@ export default function QuizEditor() {
 
   return (
     <>
-      <Link to={`/courses/${quiz.course_id}`}>&larr; Back to course</Link>
+      <Link className="back" to={`/courses/${quiz.course_id}`}>&larr; Back to course</Link>
       <div className="row">
         <h1>{quiz.title}</h1>
         {quiz.published ? (
-          <span className="badge green">Published</span>
+          <span className="badge strong">Published</span>
         ) : (
-          <button onClick={publish} disabled={approvedCount === 0}>Publish quiz</button>
+          <button className="primary" onClick={publish} disabled={approvedCount === 0}>Publish quiz</button>
         )}
       </div>
       <p className="muted">
@@ -187,7 +187,7 @@ export default function QuizEditor() {
               <option value="hard">Hard</option>
             </select>
           </label>
-          <button disabled={generating}>{generating ? 'Generating...' : 'Generate with AI'}</button>
+          <button className="primary" disabled={generating}>{generating ? 'Generating...' : 'Generate with AI'}</button>
         </form>
       )}
 

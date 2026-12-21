@@ -65,10 +65,10 @@ export default function InstructorCourse() {
 
   return (
     <>
-      <Link to="/">&larr; My courses</Link>
+      <Link className="back" to="/">&larr; My courses</Link>
       <div className="row">
         <h1>{course.title}</h1>
-        <button className={course.published ? 'light' : ''} onClick={togglePublish}>
+        <button className={course.published ? '' : 'primary'} onClick={togglePublish}>
           {course.published ? 'Unpublish course' : 'Publish course'}
         </button>
       </div>
@@ -90,7 +90,7 @@ export default function InstructorCourse() {
             PDF, DOC or DOCX (max 10 MB)
             <input type="file" name="file" accept=".pdf,.doc,.docx" required />
           </label>
-          <button disabled={uploading}>{uploading ? 'Uploading...' : 'Upload'}</button>
+          <button className="primary" disabled={uploading}>{uploading ? 'Uploading...' : 'Upload'}</button>
         </form>
       </section>
 
@@ -101,7 +101,7 @@ export default function InstructorCourse() {
           {course.quizzes.map((quiz) => (
             <li key={quiz.id}>
               <Link to={`/quizzes/${quiz.id}`}>{quiz.title}</Link>{' '}
-              <span className={quiz.published ? 'badge green' : 'badge'}>
+              <span className={quiz.published ? 'badge strong' : 'badge'}>
                 {quiz.published ? 'Published' : 'Draft'}
               </span>
             </li>
@@ -116,7 +116,7 @@ export default function InstructorCourse() {
             Time limit (minutes)
             <input name="timeLimit" type="number" min="1" max="180" defaultValue="10" required />
           </label>
-          <button>Create quiz</button>
+          <button className="primary">Create quiz</button>
         </form>
       </section>
     </>

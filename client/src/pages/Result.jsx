@@ -16,7 +16,7 @@ export default function Result() {
 
   return (
     <>
-      <Link to={`/courses/${result.courseId}`}>&larr; Back to course</Link>
+      <Link className="back" to={`/courses/${result.courseId}`}>&larr; Back to course</Link>
       <h1>{result.title}</h1>
       <p className="score">
         You scored {result.score} out of {result.total}
@@ -26,7 +26,7 @@ export default function Result() {
         const isCorrect = q.yourAnswer === q.correctAnswer;
         return (
           <div className="card" key={q.id}>
-            <span className={isCorrect ? 'badge green' : 'badge red'}>
+            <span className={isCorrect ? 'badge strong' : 'badge red'}>
               {isCorrect ? 'Correct' : 'Wrong'}
             </span>
             <h3>{index + 1}. {q.question}</h3>

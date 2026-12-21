@@ -1,61 +1,45 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 
-// Student dashboard: my courses with progress, and other courses to enroll in
+// Student dashboard: my enrolled courses with progress
 export default function StudentHome() {
-  const [courses, setCourses] = useState([]);
+  const [courses, setCourses] = useState(null);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
 
+  // The server sends all published courses, here we keep only the enrolled ones
   useEffect(() => {
-    api('/courses').then(setCourses).catch((err) => setError(err.message));
+    api('/courses')
+      .then((list) => setCourses(list.filter((course) => course.enrolled)))
+      .catch((err) => setError(err.message));
   }, []);
 
-  // Enroll and open the course
-  async function enroll(courseId) {
-    try {
-      await api(`/courses/${courseId}/enroll`, 'POST');
-      navigate(`/courses/${courseId}`);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  const myCourses = courses.filter((course) => course.enrolled);
-  const otherCourses = courses.filter((course) => !course.enrolled);
+  if (!courses) return <p className={error && 'error'}>{error || 'Loading...'}</p>;
 
   return (
     <>
-      {error && <p className="error">{error}</p>}
+      <div className="row">
+        <h1>My courses</h1>
+        <Link className="button primary" to="/browse">Browse courses</Link>
+      </div>
+      {courses.length === 0 && (
+        <p className="muted">You have not enrolled in any course yet. Browse courses to find one.</p>
+      )}
 
-      {/* Enrolled courses */}
-      <h1>My courses</h1>
-      {myCourses.length === 0 && <p className="muted">You have not enrolled in any course yet.</p>}
       <div className="grid">
-        {myCourses.map((course) => (
+        {courses.map((course) => (
           <Link key={course.id} to={`/courses/${course.id}`} className="card">
             <h3>{course.title}</h3>
             <p className="muted">by {course.instructor}</p>
-            <progress value={course.doneQuizzes} max={course.totalQuizzes || 1} />
+            <progress
+              aria-label="Progress"
+              value={course.doneQuizzes}
+              max={course.totalQuizzes || 1}
+            />
             <p className="muted">
               {course.doneQuizzes} of {course.totalQuizzes} quizzes done
             </p>
           </Link>
-        ))}
-      </div>
-
-      {/* Courses which are open to enroll */}
-      <h1>Browse courses</h1>
-      {otherCourses.length === 0 && <p className="muted">No new courses right now.</p>}
-      <div className="grid">
-        {otherCourses.map((course) => (
-          <div key={course.id} className="card">
-            <h3>{course.title}</h3>
-            <p className="muted">by {course.instructor}</p>
-            <p>{course.description}</p>
-            <button onClick={() => enroll(course.id)}>Enroll</button>
-          </div>
         ))}
       </div>
     </>

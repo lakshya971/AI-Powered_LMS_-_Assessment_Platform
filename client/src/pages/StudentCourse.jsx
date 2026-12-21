@@ -16,7 +16,7 @@ export default function StudentCourse() {
 
   return (
     <>
-      <Link to="/">&larr; My courses</Link>
+      <Link className="back" to="/">&larr; My courses</Link>
       <h1>{course.title}</h1>
       <p className="muted">{course.description}</p>
 
@@ -48,7 +48,7 @@ export default function StudentCourse() {
                 Score: {quiz.score}/{quiz.total}, see result
               </Link>
             ) : (
-              <Link className="button" to={`/take/${quiz.id}`}>
+              <Link className="button primary" to={`/take/${quiz.id}`}>
                 {quiz.attempt_id ? 'Continue quiz' : 'Start quiz'}
               </Link>
             )}

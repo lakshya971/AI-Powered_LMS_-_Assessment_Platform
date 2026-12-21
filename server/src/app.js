@@ -17,6 +17,13 @@ const app = express();
 // (the rate limits use it)
 app.set('trust proxy', 1);
 
+// Note the time when a request comes in, before any slow work.
+// The quiz timer uses it, so a slow database can never make a student late.
+app.use((req, res, next) => {
+  req.receivedAt = Date.now();
+  next();
+});
+
 // Common middleware: security headers, JSON body and cookies
 app.use(helmet());
 app.use(express.json());

@@ -98,7 +98,7 @@ router.post('/:id/submit', ownAttempt, async (req, res) => {
   }
 
   // The server clock decides if the student is late
-  if (Date.now() > getEndTime(attempt.started_at, attempt.time_limit) + GRACE_MS) {
+  if (req.receivedAt > getEndTime(attempt.started_at, attempt.time_limit) + GRACE_MS) {
     await finishAttempt(attempt.id, {}, 0);
     return res.status(400).json({ error: 'Time is over, answers were not accepted' });
   }

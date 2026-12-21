@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
 
 const url = process.env.DATABASE_URL;
 
@@ -7,7 +8,13 @@ export const pool = new pg.Pool({
   connectionString: url,
   ssl: url?.includes('localhost') ? false : { rejectUnauthorized: false },
   max: 5,
+  idleTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
 });
+
+// Vercel puts the server to sleep when nobody uses it. This closes unused connections
+// before that, so we never wake up with a dead one. On your own computer it does nothing.
+attachDatabasePool(pool);
 
 // If an idle connection drops, only log it. The pool opens a new one when needed.
 pool.on('error', (err) => console.error('Database connection lost:', err.message));

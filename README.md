@@ -129,7 +129,7 @@ All of these go in `server/.env`. This file is in `.gitignore`, so it never reac
 | `PORT` | Server port. The frontend expects 5000 |
 | `JWT_SECRET` | Any long random text, used to sign the login token |
 | `AI_BASE_URL` | Address of the AI provider |
-| `AI_MODEL` | Model name, default is `gemini-flash-lite-latest` |
+| `AI_MODEL` | One or more model names with a comma between them. If one is busy, the next one is used |
 | `AI_API_KEY` | Your own API key |
 
 ## How the AI part works
@@ -177,7 +177,7 @@ I added step 5 after testing. I hid the line "every question must be about pizza
 - If a student closes the quiz and never submits, the score is 0. It gets recorded the next time they open that quiz.
 - The step 1 filter is a list of patterns. It can miss clever wording, and it may remove a normal line if the course itself is about prompt injection.
 - No guardrail is perfect, so the teacher's review still matters.
-- The AI provider is sometimes busy. The server tries again a few times, and after that it shows an error.
+- The AI provider is sometimes busy. The server tries again with the other models in the list, and if all of them are busy it asks you to try after a minute.
 
 ## What I would add next
 

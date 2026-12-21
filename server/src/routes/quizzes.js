@@ -102,7 +102,10 @@ router.post('/:quizId/generate', draftOnly, aiLimit, async (req, res) => {
     result = await generateQuestions(material.content, count, difficulty);
   } catch (err) {
     console.error('AI error:', err.message);
-    return res.status(502).json({ error: 'AI could not generate questions, please try again' });
+    const error = err.busy
+      ? 'The AI service is very busy right now. Please try again after a minute.'
+      : 'AI could not generate questions, please try again';
+    return res.status(502).json({ error });
   }
   if (result.questions.length === 0) {
     return res.status(422).json({ error: 'AI did not give any valid question, please try again' });

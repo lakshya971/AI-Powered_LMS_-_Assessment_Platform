@@ -90,39 +90,60 @@ const checkSchema = {
   additionalProperties: false,
 };
 
-// Send the prompt to the AI provider and return the parsed JSON.
-// The schema forces the AI to reply in the exact shape we need.
-async function askAI(systemPrompt, userPrompt, schema, triesLeft = 4) {
-  const response = await fetch(`${process.env.AI_BASE_URL}/chat/completions`, {
+// Send one request to one AI model
+function callModel(model, systemPrompt, userPrompt, schema) {
+  return fetch(`${process.env.AI_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${process.env.AI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: process.env.AI_MODEL,
+      model,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
+      // The schema forces the AI to reply in the exact shape we need
       response_format: {
         type: 'json_schema',
         json_schema: { name: 'reply', strict: true, schema },
       },
     }),
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(40000),
   });
+}
 
-  // 429 and 503 mean the provider is busy, so wait a little and try again
-  if ([429, 503].includes(response.status) && triesLeft > 1) {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    return askAI(systemPrompt, userPrompt, schema, triesLeft - 1);
+// Ask the AI and return the parsed JSON.
+// Free models are often busy, so every new try uses the next model from the AI_MODEL list.
+async function askAI(systemPrompt, userPrompt, schema) {
+  const models = process.env.AI_MODEL.split(',').map((name) => name.trim());
+  const maxTries = 8;
+
+  for (let i = 0; i < maxTries; i++) {
+    const model = models[i % models.length];
+    try {
+      const response = await callModel(model, systemPrompt, userPrompt, schema);
+      if (response.ok) {
+        const data = await response.json();
+        return JSON.parse(data.choices[0].message.content);
+      }
+
+      // 429 and 503 mean busy, so try again. Any other status is a real problem.
+      const message = `${model} returned ${response.status}: ${await response.text()}`;
+      if (![429, 503].includes(response.status)) throw new Error(message);
+      console.log(`${model} is busy (${response.status}), trying again`);
+    } catch (err) {
+      // A model that takes too long is also treated as busy
+      if (err.name !== 'TimeoutError') throw err;
+      console.log(`${model} took too long, trying again`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  if (!response.ok) {
-    throw new Error(`AI provider returned ${response.status}: ${await response.text()}`);
-  }
-  const data = await response.json();
-  return JSON.parse(data.choices[0].message.content);
+
+  const error = new Error('All AI models are busy');
+  error.busy = true;
+  throw error;
 }
 
 // Guardrail 4: a second AI call checks every question.

@@ -1,0 +1,250 @@
+/* Main colors used in the whole app */
+:root {
+  --main: #0f5c5c;
+  --main-dark: #0a4343;
+  --text: #1c2b2b;
+  --muted: #5b6b6b;
+  --line: #d5dfdd;
+  --page: #f1f5f4;
+}
+
+/* Basic page setup */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
+}
+a {
+  color: var(--main);
+}
+h1 {
+  font-size: 1.7rem;
+  margin: 16px 0 8px;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 12px;
+}
+h3 {
+  font-size: 1.05rem;
+  margin: 8px 0;
+}
+
+/* Layout */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  color: white;
+  background: var(--main);
+}
+.logo {
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  display: block;
+  margin: 16px 0;
+  padding: 20px;
+  color: var(--text);
+  text-decoration: none;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.grid .card {
+  margin: 0;
+}
+a.card:hover {
+  border-color: var(--main);
+}
+.login {
+  max-width: 400px;
+  margin: 8vh auto;
+}
+
+/* Forms */
+label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #aebdba;
+  border-radius: 6px;
+}
+input:disabled,
+textarea:disabled {
+  background: var(--page);
+}
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--main);
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+fieldset.card {
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+}
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.inline label {
+  flex: 1;
+  min-width: 150px;
+  margin: 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+
+/* Buttons */
+button,
+.button {
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  text-decoration: none;
+  background: var(--main);
+  border: 1px solid var(--main);
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  background: var(--main-dark);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.light {
+  color: var(--main);
+  background: white;
+}
+button.light:hover {
+  background: var(--page);
+}
+button.link {
+  margin-top: 12px;
+  padding: 0;
+  color: var(--main);
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Small text pieces and messages */
+.muted {
+  color: var(--muted);
+}
+.error {
+  color: #a32020;
+}
+.success {
+  color: #17663a;
+}
+.badge {
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b5200;
+  background: #fbefc9;
+  border-radius: 12px;
+}
+.badge.green {
+  color: #17663a;
+  background: #d9f0e1;
+}
+.badge.red {
+  color: #a32020;
+  background: #f9dede;
+}
+blockquote {
+  margin: 12px 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  background: var(--page);
+  border-radius: 6px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--main);
+}
+
+/* Quiz page */
+.quiz-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.quiz-head {
+  position: sticky;
+  top: 0;
+  background: var(--page);
+}
+.timer {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.timer.red {
+  color: #a32020;
+}
+.score {
+  font-size: 1.3rem;
+  font-weight: 600;
+}

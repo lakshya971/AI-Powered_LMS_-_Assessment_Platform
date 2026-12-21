@@ -1,0 +1,7 @@
+node_modules/
+dist/
+
+# secrets and local data should never go to GitHub
+.env
+server/uploads/
+server/data/

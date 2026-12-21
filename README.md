@@ -45,7 +45,7 @@ There are a few more in the [screenshots](screenshots) folder.
 | --- | --- | --- |
 | Frontend | React, React Router, Vite | Simple and quick to work with |
 | Backend | Node.js, Express | Same language on both sides |
-| Database | SQLite (better-sqlite3) | It is just a file, so you don't have to install a database to run this |
+| Database | SQLite | It comes built in with Node.js, so there is no database to install |
 | AI | Google Gemini | It has an OpenAI style API, so the provider can be changed from `.env` |
 | Reading files | unpdf, word-extractor | One for PDF, one for both DOC and DOCX |
 
@@ -77,7 +77,7 @@ sample/                 a PDF you can use to try the app
 
 ## How to run it
 
-You need Node.js 22 or newer and a Gemini API key. You can create one at [Google AI Studio](https://aistudio.google.com/apikey).
+You need Node.js 22.13 or newer and a Gemini API key. You can create one at [Google AI Studio](https://aistudio.google.com/apikey).
 
 **1. Clone the project**
 
@@ -106,6 +106,8 @@ cd client
 npm install
 npm run dev
 ```
+
+The server may print an `ExperimentalWarning` about SQLite. That is only a notice from Node.js and is safe to ignore.
 
 Open http://localhost:5173. Create one instructor account and one student account. Use two different browsers, or one normal and one incognito window, so both can stay logged in. You can upload `sample/operating-system-basics.pdf` to try it quickly.
 

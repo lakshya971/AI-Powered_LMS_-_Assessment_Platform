@@ -1,12 +1,9 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import fs from 'fs';
 
 // Create the data folder on first run, then open (or create) the database file
 fs.mkdirSync('data', { recursive: true });
-const db = new Database('data/lms.db');
-
-// SQLite does not enforce foreign keys unless we turn it on
-db.pragma('foreign_keys = ON');
+const db = new DatabaseSync('data/lms.db');
 
 // Create all tables if they do not exist yet
 db.exec(`

@@ -1,4 +1,4 @@
-// Starts the server on your own computer. On Vercel, api/index.js is used instead.
+// Starts the server on your own computer. Vercel uses app.js directly.
 import app from './app.js';
 
 const port = process.env.PORT || 5000;

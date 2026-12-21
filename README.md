@@ -82,7 +82,7 @@ server/src/grading.js   shuffling and scoring
 server/src/db.js        database connection
 server/src/storage.js   saving and reading uploaded files
 server/schema.sql       all database tables
-api/index.js            starting point for Vercel
+vercel.json             tells Vercel to run client and server as two services
 server/test             small unit tests
 sample/                 a PDF you can use to try the app
 ```
@@ -144,7 +144,7 @@ On your computer all of these go in `server/.env`. This file is in `.gitignore`,
 ## Deploying on Vercel
 
 1. Run `npm run setup` once, so the tables are ready.
-2. Import the GitHub repository in Vercel. Keep the root folder as it is, because `vercel.json` already has the build settings.
+2. Import the GitHub repository in Vercel. Keep the root folder as it is. `vercel.json` already tells Vercel to run `client` and `server` as two services, with everything under `/api` going to the server.
 3. Add all the environment variables from the table above, except `PORT`.
 4. Click Deploy.
 

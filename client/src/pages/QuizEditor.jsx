@@ -119,8 +119,8 @@ export default function QuizEditor() {
       if (result.removedLines > 0) {
         text += ` ${result.removedLines} suspicious line(s) in the file were not sent to the AI.`;
       }
-      setMessage(text);
       await load();
+      setMessage(text);
     } catch (err) {
       setError(err.message);
     }

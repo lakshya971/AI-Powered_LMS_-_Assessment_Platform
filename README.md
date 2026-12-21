@@ -1,5 +1,7 @@
 # QuizCraft LMS: AI-Powered LMS and Assessment Platform
 
+Live link : https://ai-poweredlms-assessmentplatform.vercel.app/
+
 Hi! This is my submission for the technical assignment.
 
 The idea is simple. A teacher uploads notes, the AI makes quiz questions from those notes, the teacher checks them, and students take the quiz with a timer. I focused on making this full flow work properly instead of adding lots of half-finished features.

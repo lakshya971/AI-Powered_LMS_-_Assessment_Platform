@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import courseRoutes from './routes/courses.js';
 import quizRoutes from './routes/quizzes.js';
 import attemptRoutes from './routes/attempts.js';
+import adminRoutes from './routes/admin.js';
 
 // Stop early if the secret is missing, because login would not be safe without it
 if (!process.env.JWT_SECRET) {
@@ -34,6 +35,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/attempts', attemptRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Any API path that does not match the routes above
 app.use((req, res) => {

@@ -17,7 +17,10 @@ export default function StudentCourse() {
   return (
     <>
       <Link className="back" to="/">&larr; My courses</Link>
-      <h1>{course.title}</h1>
+      <div className="row">
+        <h1>{course.title}</h1>
+        <Link className="button" to={`/courses/${id}/scoreboard`}>Scoreboard</Link>
+      </div>
       <p className="muted">{course.description}</p>
 
       {/* Study materials */}

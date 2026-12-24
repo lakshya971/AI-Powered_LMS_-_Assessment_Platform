@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
 import { getOne } from '../db.js';
-import { cleanText, requireLogin } from '../helpers.js';
+import { cleanText, loadUser } from '../helpers.js';
 
 const router = Router();
 
@@ -16,8 +16,7 @@ const authLimit = rateLimit({
 
 // Save the login token in an httpOnly cookie, so JavaScript in the browser cannot read it
 function sendLogin(res, user) {
-  const data = { id: user.id, name: user.name, role: user.role };
-  const token = jwt.sign(data, process.env.JWT_SECRET, { expiresIn: '1d' });
+  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
 
   res.cookie('token', token, {
     httpOnly: true,
@@ -25,7 +24,7 @@ function sendLogin(res, user) {
     secure: process.env.NODE_ENV === 'production',
     maxAge: 24 * 60 * 60 * 1000,
   });
-  res.json(data);
+  res.json({ id: user.id, name: user.name, role: user.role, status: user.status });
 }
 
 // Create a new account
@@ -45,14 +44,17 @@ router.post('/register', authLimit, async (req, res) => {
     return res.status(400).json({ error: 'Please choose a role' });
   }
 
+  // Anyone can join as a student, but an instructor has to wait for the admin
+  const status = role === 'student' ? 'approved' : 'pending';
+
   // Store only the hash of the password, never the password itself
   const hash = await bcrypt.hash(password, 10);
 
   // If the email is already there, nothing is saved and we get no row back
   const user = await getOne(
-    `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (email) DO NOTHING RETURNING id, name, role`,
-    [name, email, hash, role]
+    `INSERT INTO users (name, email, password_hash, role, status) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (email) DO NOTHING RETURNING id, name, role, status`,
+    [name, email, hash, role, status]
   );
   if (!user) {
     return res.status(409).json({
@@ -82,9 +84,6 @@ router.post('/logout', (req, res) => {
 });
 
 // Tell the frontend who is logged in (used when the page is refreshed)
-router.get('/me', requireLogin, (req, res) => {
-  const { id, name, role } = req.user;
-  res.json({ id, name, role });
-});
+router.get('/me', loadUser, (req, res) => res.json(req.user));
 
 export default router;

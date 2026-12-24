@@ -76,11 +76,14 @@ router.post('/start/:quizId', async (req, res) => {
   });
 });
 
-// Middleware: load the attempt only if it belongs to this student
+// Middleware: load the attempt only if it belongs to this student,
+// and the student is still accepted in the course
 async function ownAttempt(req, res, next) {
   req.attempt = await getOne(
     `SELECT attempts.*, quizzes.time_limit, quizzes.title, quizzes.course_id
      FROM attempts JOIN quizzes ON quizzes.id = attempts.quiz_id
+     JOIN enrollments ON enrollments.course_id = quizzes.course_id
+       AND enrollments.student_id = attempts.student_id AND enrollments.approved
      WHERE attempts.id = $1 AND attempts.student_id = $2`,
     [req.params.id, req.user.id]
   );

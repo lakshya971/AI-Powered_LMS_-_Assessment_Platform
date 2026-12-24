@@ -472,6 +472,41 @@ progress::-moz-progress-bar {
   background: var(--primary);
 }
 
+/* Lists of people, and the scoreboard */
+.list-row {
+  padding: 8px 0;
+}
+.list-row .buttons {
+  align-items: center;
+}
+.person span {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.role {
+  text-transform: capitalize;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+}
+th,
+td {
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+}
+.you {
+  font-weight: 540;
+  background: var(--chip);
+}
+
 /* Quiz page */
 .quiz-row {
   padding: 8px 0;

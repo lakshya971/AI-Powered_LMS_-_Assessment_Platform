@@ -10,6 +10,7 @@
     "start": "node --env-file=.env src/index.js",
     "dev": "node --watch --env-file=.env src/index.js",
     "setup": "node --env-file=.env src/setup.js",
+    "make-admin": "node --env-file=.env src/makeAdmin.js",
     "test": "node --test"
   },
   "dependencies": {

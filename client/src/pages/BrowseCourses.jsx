@@ -1,23 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 
-// Student page to search all published courses and enroll
+// Student page to search all published courses and ask to join
 export default function BrowseCourses() {
   const [courses, setCourses] = useState(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
-  const navigate = useNavigate();
 
+  async function load() {
+    try {
+      setCourses(await api('/courses'));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
   useEffect(() => {
-    api('/courses').then(setCourses).catch((err) => setError(err.message));
+    load();
   }, []);
 
-  // Enroll and open the course
+  // Ask to join. The course opens after the instructor accepts.
   async function enroll(courseId) {
+    setError('');
     try {
       await api(`/courses/${courseId}/enroll`, 'POST');
-      navigate(`/courses/${courseId}`);
+      await load();
     } catch (err) {
       setError(err.message);
     }
@@ -51,10 +58,12 @@ export default function BrowseCourses() {
             <h3>{course.title}</h3>
             <p className="muted">by {course.instructor}</p>
             <p>{course.description}</p>
-            {course.enrolled ? (
+            {course.enrolled && (
               <Link className="button" to={`/courses/${course.id}`}>Open course</Link>
-            ) : (
-              <button className="primary" onClick={() => enroll(course.id)}>Enroll</button>
+            )}
+            {course.enrolled === false && <button disabled>Waiting for approval</button>}
+            {course.enrolled === null && (
+              <button className="primary" onClick={() => enroll(course.id)}>Ask to join</button>
             )}
           </div>
         ))}

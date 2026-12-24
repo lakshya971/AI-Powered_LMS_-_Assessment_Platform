@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 
-// Instructor view of one course: publish it, upload materials and create quizzes
+// Instructor view of one course: publish it, accept students, upload materials and create quizzes
 export default function InstructorCourse() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,6 +27,17 @@ export default function InstructorCourse() {
     setError('');
     try {
       await api(`/courses/${id}/publish`, 'PATCH', { published: !course.published });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // Accept a student (PATCH), or reject / remove a student (DELETE)
+  async function changeStudent(studentId, method) {
+    setError('');
+    try {
+      await api(`/courses/${id}/students/${studentId}`, method);
       await load();
     } catch (err) {
       setError(err.message);
@@ -73,12 +84,39 @@ export default function InstructorCourse() {
       <Link className="back" to="/">&larr; My courses</Link>
       <div className="row">
         <h1>{course.title}</h1>
-        <button className={course.published ? '' : 'primary'} onClick={togglePublish}>
-          {course.published ? 'Unpublish course' : 'Publish course'}
-        </button>
+        <span className="buttons">
+          <Link className="button" to={`/courses/${id}/scoreboard`}>Scoreboard</Link>
+          <button className={course.published ? '' : 'primary'} onClick={togglePublish}>
+            {course.published ? 'Unpublish course' : 'Publish course'}
+          </button>
+        </span>
       </div>
       <p className="muted">{course.description}</p>
       {error && <p className="error">{error}</p>}
+
+      {/* Students: only accepted ones can open the course */}
+      <section className="card">
+        <h2>Students</h2>
+        {course.students.length === 0 && <p className="muted">Nobody has asked to join yet.</p>}
+        {course.students.map((student) => (
+          <div className="row list-row" key={student.id}>
+            <span className="person">
+              <strong>{student.name}</strong>
+              <span className="muted">{student.email}</span>
+            </span>
+            <span className="buttons">
+              {!student.approved && (
+                <button className="primary" onClick={() => changeStudent(student.id, 'PATCH')}>
+                  Accept
+                </button>
+              )}
+              <button onClick={() => changeStudent(student.id, 'DELETE')}>
+                {student.approved ? 'Remove' : 'Reject'}
+              </button>
+            </span>
+          </div>
+        ))}
+      </section>
 
       {/* Study materials */}
       <section className="card">

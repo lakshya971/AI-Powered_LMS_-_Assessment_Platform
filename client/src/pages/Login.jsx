@@ -95,7 +95,11 @@ export default function Login({ onLogin }) {
               <Icon name={showPassword ? 'eyeOff' : 'eye'} />
             </button>
           </div>
-          {isRegister && <p className="muted">Use at least 8 characters.</p>}
+          {isRegister && (
+            <p className="muted">
+              Use at least 8 characters. Instructor accounts work after the admin approves them.
+            </p>
+          )}
 
           {error && <p className="error" role="alert">{error}</p>}
           <button className="primary">{isRegister ? 'Create account' : 'Login'}</button>

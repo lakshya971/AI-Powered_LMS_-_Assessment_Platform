@@ -7,8 +7,23 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('instructor', 'student'))
+  role TEXT NOT NULL CHECK (role IN ('instructor', 'student', 'admin')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'blocked'))
 );
+
+-- Older databases do not have the status column and the admin role, so add them here.
+-- Old student accounts keep working, old instructors have to be approved by an admin.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS status TEXT;
+UPDATE users SET status = CASE WHEN role = 'student' THEN 'approved' ELSE 'pending' END
+  WHERE status IS NULL;
+ALTER TABLE users ALTER COLUMN status SET NOT NULL;
+ALTER TABLE users ALTER COLUMN status SET DEFAULT 'pending';
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_status_check;
+ALTER TABLE users ADD CONSTRAINT users_status_check
+  CHECK (status IN ('pending', 'approved', 'blocked'));
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check
+  CHECK (role IN ('instructor', 'student', 'admin'));
 
 CREATE TABLE IF NOT EXISTS courses (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -27,11 +42,17 @@ CREATE TABLE IF NOT EXISTS materials (
   content TEXT NOT NULL
 );
 
+-- approved becomes true when the instructor accepts the student
 CREATE TABLE IF NOT EXISTS enrollments (
   student_id INTEGER NOT NULL REFERENCES users(id),
   course_id INTEGER NOT NULL REFERENCES courses(id),
+  approved BOOLEAN NOT NULL DEFAULT FALSE,
   PRIMARY KEY (student_id, course_id)
 );
+
+-- Older databases: students who already joined stay in, new ones need approval
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE enrollments ALTER COLUMN approved SET DEFAULT FALSE;
 
 -- time_limit is in minutes
 CREATE TABLE IF NOT EXISTS quizzes (
